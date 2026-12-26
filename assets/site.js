@@ -105,29 +105,127 @@
   /* Phone action bar: appears once the page's own opening buttons have scrolled away */
   var dock = $('.dock');
   if (dock) {
-    var first = $('.seq,.film.top'), typing = false;
+    var first = $('.seq,.film.top,.slabs'), typing = false;
     var readDock = function () { var on = !typing && first.getBoundingClientRect().bottom < innerHeight * .4; dock.classList.toggle('show', on); };
     addEventListener('scroll', readDock, { passive: true }); readDock();
     doc.addEventListener('focusin', function (e) { typing = e.target.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea'); readDock(); });
     doc.addEventListener('focusout', function () { typing = false; readDock(); });
   }
 
-  /* Load trail */
+  /* Load trail: the picture follows the step and the docket fills in as the load moves through */
+  function follow(items, line, show) {
+    var now = -1;
+    var read = function () { var y = line(), n = 0; items.forEach(function (el, i) { if (el.getBoundingClientRect().top < y) n = i; }); if (n !== now) show(now = n); };
+    addEventListener('scroll', read, { passive: true }); addEventListener('resize', read); read();
+  }
+  var stacked = matchMedia('(max-width:900px) and (min-height:501px)');
   var trail = $$('.steps li');
   if (trail.length) {
-    var media = $$('.trail-media > *');
-    var show = function (n) {
+    var media = $$('.trail-media > figure'), dk = $('.dk');
+    follow(trail, function () { return stacked.matches ? $('.trail-media').getBoundingClientRect().bottom + 120 : innerHeight * .55; }, function (n) {
       trail.forEach(function (li, i) { li.classList.toggle('on', i === n); });
       media.forEach(function (m) { m.classList.toggle('on', m.id === trail[n].dataset.show); });
-    };
-    var stacked = matchMedia('(max-width:900px) and (min-height:501px)');
-    var readTrail = function () {
-      var line = stacked.matches ? $('.trail-media').getBoundingClientRect().bottom + 70 : innerHeight * .5, n = 0;
-      trail.forEach(function (li, i) { if (li.getBoundingClientRect().top < line) n = i; });
-      show(n);
-    };
-    addEventListener('scroll', readTrail, { passive: true }); readTrail();
+      $$('[data-s]', dk).forEach(function (d) { d.classList.toggle('done', +d.dataset.s <= n); d.classList.toggle('now', +d.dataset.s === n); });
+      dk.classList.toggle('locked', n === trail.length - 1); $('.mapzoom').classList.toggle('in', n >= 3);
+    });
   }
+
+  /* Plant hire: the photo moves to the machine being described */
+  var plant = $$('.plant .services > div');
+  if (plant.length) follow(plant, function () { return stacked.matches ? $('.plant-pic').getBoundingClientRect().bottom + 90 : innerHeight * .55; }, function (n) {
+    plant.forEach(function (d, i) { d.classList.toggle('on', i === n); });
+    var d = plant[n].dataset; $$('.plant-pic img').forEach(function (im) { var on = im.classList.contains('p-' + d.p); im.classList.toggle('on', on); if (on) { im.style.transformOrigin = d.o; im.style.transform = 'scale(' + d.z + ')'; } });
+  });
+
+  /* Load to product: a steel screen passes through the photo. Raw material above it, finished product below. */
+  var turn = $('.turn-track');
+  if (turn && !still) (function () {
+    var tstage = $('.turn-stage'), tp = $$('.turn-pair', turn), off = doc.createElement('canvas'), gl = off.getContext('webgl', { alpha: false, antialias: false });
+    // Drawn off screen, then copied to a plain canvas: some browsers clip a live WebGL layer under a sticky header
+    var cvs = doc.createElement('canvas'), c2 = cvs.getContext('2d', { alpha: false });
+    if (!gl) return;
+    var VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+    var FS = [
+      'precision highp float;uniform sampler2D A,B;uniform vec2 R,IA,IB;uniform float L,M;',
+      'float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
+      'float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(vec2(i,7.)),h(vec2(i+1.,7.)),f);}',
+      'vec2 cov(vec2 p,vec2 I){float s=max(R.x/I.x,R.y/I.y);return (p-R*.5)/(I*s)+.5;}',
+      'vec3 ta(vec2 p){return texture2D(A,cov(p,IA)).rgb;}vec3 tb(vec2 p){return texture2D(B,cov(p,IB)).rgb;}',
+      'void main(){vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float U=min(R.y,R.x*1.6);float ln=L;',
+      // dropping in a new load: a ragged edge of lumps instead of steel
+      ' if(M<.5)ln+=(n1(p.x/U*9.)+.5*n1(p.x/U*31.)-.75)*U*.12;',
+      ' float d=(p.y-ln)/U;vec3 c;',
+      ' if(d<0.){c=ta(p);c*=mix(.72,1.,smoothstep(0.,.16,-d));}else{',
+      '  c=tb(p)*mix(.3,1.,smoothstep(0.,.42,d));',
+      '  for(int k=0;k<3;k++){float s=U*(k==0?.030:k==1?.018:.011),rng=k==0?.13:k==1?.3:.52;float fk=float(k);',
+      '   vec2 q=vec2(p.x+fk*13.,p.y-L*(1.6+fk*.35));q.y+=h(vec2(floor(q.x/s),fk))*s*9.;vec2 g=floor(q/s);float r=h(g+fk*17.);',
+      '   vec2 o=vec2(h(g+3.1),h(g+9.7))*.44+.28;float rad=(.16+.26*h(g+5.3))*(1.-.35*fk/2.);',
+      '   vec2 e=q/s-g-o;float ang=h(g+1.9)*3.14;e=mat2(cos(ang),-sin(ang),sin(ang),cos(ang))*e;e.y*=1.35;',
+      '   float keep=step(pow(clamp(d/rng,0.,1.),.55),r)*step(d,rng);float m=keep*smoothstep(rad,rad*.72,length(e));',
+      '   vec2 src=vec2((g.x+o.x)*s-fk*13.,ln-U*(.04+.2*h(g+21.)))+e*s*.9;c=mix(c,ta(src)*(1.08-e.y/rad*.45),m);}}',
+      // the screen deck seen side-on: round wires with one wire weaving between them
+      ' if(M>.5){float w=U*.062,x=p.x/w,y=(p.y-L)/w;c*=mix(1.,.45,smoothstep(1.1,.0,abs(y-.25)));',
+      '  float wy=cos(3.14159*x)*.3,sl=-sin(3.14159*x)*.94;float dw=(y-wy)/sqrt(1.+sl*sl);float fx=fract(x+.5)-.5;float dc=length(vec2(fx,y));',
+      '  vec3 st=vec3(.62,.50,.39);float tw=.115;if(abs(dw)<tw){float z=sqrt(1.-dw*dw/(tw*tw));c=st*(.16+.55*z+.75*pow(max(0.,z*.8-dw/tw*.6),6.));}',
+      '  if(dc<.185){float z=sqrt(1.-dc*dc/.0343);c=st*(.12+.42*z+.85*pow(max(0.,dot(vec3(fx,y,0.)/.185,vec3(-.35,-.62,0.))+z*.7),7.));}}',
+      ' float v=smoothstep(1.,.35,length((p/R-.5)*vec2(1.1,1.2)));gl_FragColor=vec4(c*mix(.52,.86,v),1.);}'].join('\n');
+    function sh(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }
+    var pr, un = {};
+    try {
+      pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'a'); gl.linkProgram(pr); gl.useProgram(pr); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      ['A', 'B', 'R', 'IA', 'IB', 'L', 'M'].forEach(function (k) { un[k] = gl.getUniformLocation(pr, k); });
+    } catch (x) { return; }
+    var N = tp.length, px = matchMedia('(max-width:820px),(max-height:500px)').matches ? 800 : 1120, raf2 = 0, ready = false;
+    function tex(name) {
+      return new Promise(function (ok, no) {
+        var im = new Image(); im.onerror = no; im.onload = function () {
+          try {
+            var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+            [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (q) { gl.texParameteri(gl.TEXTURE_2D, q[0], q[1]); });
+            ok({ t: t, w: im.naturalWidth, h: im.naturalHeight });
+          } catch (x) { no(x); }
+        };
+        im.src = 'assets/img/' + name + '-' + px + '.webp';
+      });
+    }
+    function ease(x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
+    var sets = [];
+    function draw2() {
+      raf2 = 0; if (!ready) return;
+      var H = tstage.offsetHeight, W = tstage.clientWidth, box = turn.getBoundingClientRect();
+      if (box.bottom < -50 || box.top > innerHeight + 50) return;
+      var r = Math.min(devicePixelRatio || 1, 1.5), cw = Math.round(W * r), ch = Math.round(H * r);
+      if (cvs.width !== cw || cvs.height !== ch) { off.width = cvs.width = cw; off.height = cvs.height = ch; gl.viewport(0, 0, cw, ch); }
+      var g = clamp(-box.top / (turn.offsetHeight - H), 0, 1) * (N - .22), i = Math.min(N - 1, Math.floor(g)), t = g - i;
+      var over = .09, l, up = 1, a = i, z = i; // l runs from below the frame (all raw) to above it (all product)
+      if (t < .78 || i === N - 1) l = 1 + over - ease((t - .1) / .5) * (1 + 2 * over);
+      else { up = 0; a = i + 1; l = -over + ease((t - .78) / .22) * (1 + 2 * over); }
+      var y = l * H;
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sets[a][0].t); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, sets[z][1].t);
+      gl.uniform1i(un.A, 0); gl.uniform1i(un.B, 1); gl.uniform2f(un.R, cw, ch); gl.uniform2f(un.IA, sets[a][0].w, sets[a][0].h); gl.uniform2f(un.IB, sets[z][1].w, sets[z][1].h);
+      gl.uniform1f(un.L, y * r); gl.uniform1f(un.M, up); gl.drawArrays(gl.TRIANGLES, 0, 3); c2.drawImage(off, 0, 0);
+      tp.forEach(function (p, k) {
+        $('.t-in', p).style.clipPath = k === a ? 'inset(0 0 ' + Math.max(0, H - y) + 'px 0)' : 'inset(0 0 100% 0)';
+        $('.t-out', p).style.clipPath = k === z ? 'inset(' + Math.max(0, y) + 'px 0 0 0)' : 'inset(100% 0 0 0)';
+        p.classList.toggle('act', k === z && l < .45);
+      });
+    }
+    function ask() { if (!raf2) raf2 = requestAnimationFrame(draw2); }
+    new IntersectionObserver(function (e, ob) {
+      if (!e[0].isIntersecting) return; ob.disconnect();
+      Promise.all(tp.map(function (p) { return Promise.all([tex(p.dataset.in), tex(p.dataset.out)]); })).then(function (s) {
+        // Switch before the reader arrives, and hold their place if they're already past it
+        var after = turn.getBoundingClientRect().bottom < 0, h0 = root.scrollHeight;
+        sets = s; ready = true; tstage.insertBefore(cvs, tstage.firstChild); turn.classList.add('on'); turn.style.setProperty('--n', N);
+        if (after) scrollBy({ top: root.scrollHeight - h0, behavior: 'instant' });
+        draw2(); addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask);
+      }).catch(function () {}); // the plain before-and-after pictures stay
+    }, { rootMargin: '250% 0px' }).observe(turn);
+    off.addEventListener('webglcontextlost', function (e) { e.preventDefault(); ready = false; turn.classList.remove('on'); cvs.remove(); tp.forEach(function (p) { $('.t-in', p).style.clipPath = $('.t-out', p).style.clipPath = ''; }); });
+  })();
 
   /* Load checker */
   var ck = $('.checker');
@@ -180,7 +278,9 @@
       var a = Math.max(0, parseFloat(area.value) || 0), v = a * depth.value / 1000, t = v >= 100 ? Math.round(v) : Math.round(v * 10) / 10;
       $('#c-depth-out').textContent = depth.value + ' mm';
       $('#c-vol').textContent = t.toLocaleString('en-AU');
-      calc.style.setProperty('--h', clamp(18 + depth.value / 300 * 82, 18, 100) + '%');
+      var side = Math.sqrt(a), w = clamp(70 + Math.log(1 + a) * 21, 70, 270);
+      calc.style.setProperty('--w', w + 'px'); calc.style.setProperty('--h', (8 + depth.value / 300 * 92) + 'px');
+      $('#c-side').textContent = a ? 'About ' + (side >= 10 ? Math.round(side) : Math.round(side * 10) / 10) + ' m by ' + (side >= 10 ? Math.round(side) : Math.round(side * 10) / 10) + ' m if it’s square' : '';
       $('#c-use').href = 'contact.html?' + new URLSearchParams({ topic: 'soil', qty: t + ' m³ (' + a + ' m² at ' + depth.value + ' mm)' });
     };
     area.addEventListener('input', sum); depth.addEventListener('input', sum); sum();
