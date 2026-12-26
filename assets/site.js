@@ -261,11 +261,12 @@
       if (ans('ck_mix') !== 'No' || other) notes.push('Sort the general rubbish out first. Mixed skip loads can’t be tipped here.');
       if (notes.length) return box('', 'Not yet. Sort this first', '<ul>' + notes.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ul><p>Not sure how? Talk to us before you load the truck.</p>', call + '<a class="btn line" href="contact.html">Send an enquiry</a>');
       var soil = ok.filter(function (x) { return SOIL.indexOf(x) > -1; }), rest = ok.filter(function (x) { return SOIL.indexOf(x) < 0; });
-      var p = new URLSearchParams({ type: soil.length ? 'soil' : 'load', m: (soil.length ? soil : rest).join('|') });
-      var txt = '<p>' + esc(ok.join(', ')) + ': this is the kind of load we take, subject to inspection at the weighbridge.</p>';
-      if (soil.length && rest.length) txt += '<p>Soil needs a signed declaration. Book the ' + esc(rest.join(' and ').toLowerCase()) + ' as a separate load.</p>';
-      var a = '<a class="btn" href="book.html?' + p + '">' + (soil.length ? 'Declare this soil' : 'Book this load') + '</a>';
-      if (soil.length && rest.length) a += '<a class="btn line" href="book.html?' + new URLSearchParams({ type: 'load', m: rest.join('|') }) + '">Book the other load</a>';
+      var link = function (type, m) { return 'book.html?' + new URLSearchParams({ type: type, m: m }); };
+      var many = rest.length + (soil.length ? 1 : 0) > 1, names = ok.map(function (x) { return x.toLowerCase(); }), last = names.pop(), txt = '<p>We take ' + esc((names.length ? names.join(', ') + ' and ' : '') + last) + ', subject to inspection at the weighbridge.</p>';
+      if (many) txt += '<p>Keep each material in its own load, and book each one as a separate load.</p>';
+      if (soil.length) txt += '<p>Soil needs a signed declaration first.</p>';
+      var a = soil.length ? '<a class="btn" href="' + link('soil', soil.join('|')) + '">Declare this soil</a>' : '';
+      rest.forEach(function (m, i) { a += '<a class="btn' + (soil.length || i ? ' line' : '') + '" href="' + link('load', m) + '">Book ' + (many ? esc(m === 'Bricks, concrete and rubble' ? 'rubble' : m.toLowerCase()) : 'this load') + '</a>'; });
       return box('yes', 'Yes, this looks like one for us', txt, a);
     };
   }
@@ -313,11 +314,28 @@
     var h = $('h2', d); h.tabIndex = -1; h.focus({ preventScroll: true }); d.scrollIntoView({ block: 'center' });
   }
   var FAIL = 'It didn’t send. Try again, or call 0464 000 999 or 0418 524 602.';
+  /* Booking: the site is shut on Sundays and Saturday afternoons */
+  var day = $('#l-date'), slot = $('#l-time');
+  function hours() {
+    var d = day.value ? new Date(day.value + 'T12:00').getDay() : -1;
+    day.setCustomValidity(d === 0 ? 'We’re closed on Sundays. Pick another day.' : '');
+    slot.setCustomValidity(d === 6 && /^Afternoon/.test(slot.value) ? 'We close at 12pm on Saturdays. Pick a morning or a weekday.' : '');
+  }
+  if (day) [day, slot].forEach(function (e) { e.addEventListener('change', hours); });
+  /* Site rules: share sheet on phones, copied link elsewhere */
+  var share = $('[data-share]');
+  if (share) share.addEventListener('click', function () {
+    var url = location.href.split(/[?#]/)[0] + '#rules', note = $('[data-share-note]');
+    var copy = function () { return navigator.clipboard.writeText(url).then(function () { note.textContent = 'Link copied. Paste it into a message to your driver.'; }); };
+    var show = function () { note.textContent = 'Copy this link: ' + url; };
+    if (navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share({ title: 'Nunjara Recycling site rules', url: url }).catch(function () {});
+    else if (navigator.clipboard) copy().catch(show); else show();
+  });
   $$('form[data-simple]').forEach(function (f) {
     var st = $('.status', f), btn = $('button[type=submit]', f);
     f.addEventListener('submit', function (e) {
       e.preventDefault(); var b = bads(f);
-      if (b) { say(st, 'Fill in the marked fields.', true); see(b); return; }
+      if (b) { say(st, b.validity.customError ? b.validationMessage : 'Fill in the marked fields.', true); see(b); return; }
       btn.disabled = true; say(st, 'Sending…');
       send(f).then(function (d) { finish(f, d); }).catch(function () { btn.disabled = false; say(st, FAIL, true); });
     });
