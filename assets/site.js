@@ -16,7 +16,8 @@
   function onHead() { head.classList.toggle('solid', scrollY > 40); }
   onHead(); addEventListener('scroll', onHead, { passive: true });
   function menu(open) {
-    head.classList.toggle('open', open);
+    head.classList.toggle('open', open); root.classList.toggle('menu-open', open);
+    head.style.setProperty('--top', head.getBoundingClientRect().bottom + 'px');
     burger.setAttribute('aria-expanded', open);
     doc.body.style.overflow = open ? 'hidden' : '';
   }
@@ -29,14 +30,16 @@
   var seq = $('.seq');
   if (seq && !still) {
     var canvas = $('canvas', seq), ctx = canvas.getContext('2d'), stage = $('.stage', seq);
-    var small = matchMedia('(max-width:760px) and (orientation:portrait)').matches;
-    var set = small ? { dir: 'm', n: +seq.dataset.m } : { dir: 'd', n: +seq.dataset.d };
-    var frames = [], beats = $$('.beat', seq), gauge = $('.gauge i', seq);
+    var portrait = matchMedia('(max-width:760px) and (orientation:portrait)'), phone = matchMedia('(max-height:500px), (max-width:760px)').matches;
+    // Phones held sideways use every third wide frame, which keeps the download close to the upright set
+    function pick() { var s = !portrait.matches && phone ? 3 : 1, n = +seq.dataset[portrait.matches ? 'm' : 'd']; return { dir: portrait.matches ? 'm' : 'd', step: s, n: Math.ceil(n / s) }; }
+    var set = pick(), frames = [], beats = $$('.beat', seq), gauge = $('.gauge i', seq);
     var target = 0, shown = 0, last = -1, raf = 0;
     seq.classList.add('on');
     function size() {
-      var r = Math.min(devicePixelRatio || 1, small ? 2 : 1.5);
-      canvas.width = Math.round(stage.clientWidth * r); canvas.height = Math.round(stage.clientHeight * r); last = -1; kick();
+      var r = Math.min(devicePixelRatio || 1, phone ? 2 : 1.5), w = Math.round(stage.clientWidth * r), h = Math.round(stage.clientHeight * r);
+      if (w === canvas.width && h === canvas.height) return; // the address bar sliding away also fires resize
+      canvas.width = w; canvas.height = h; last = -1; kick();
     }
     function nearest(i) { for (var d = 0; d < set.n; d++) { if (frames[i - d] && frames[i - d].ok) return i - d; if (frames[i + d] && frames[i + d].ok) return i + d; } return -1; }
     function draw(i) {
@@ -63,19 +66,23 @@
       paint(shown); if (shown !== target) kick();
     }
     function kick() { if (!raf) raf = requestAnimationFrame(tick); }
-    function read() { target = clamp(-seq.getBoundingClientRect().top / (seq.offsetHeight - innerHeight), 0, 1); kick(); }
+    function read() { target = clamp(-seq.getBoundingClientRect().top / (seq.offsetHeight - stage.offsetHeight), 0, 1); kick(); }
     function load(i) {
       if (frames[i]) return Promise.resolve();
       return new Promise(function (res) {
-        var im = frames[i] = new Image(); im.decoding = 'async';
-        im.onload = function () { im.ok = true; if (Math.abs(i - shown * (set.n - 1)) < 9) { last = -1; kick(); } res(); };
-        im.onerror = res; im.src = 'assets/seq/' + set.dir + '/' + ('00' + (i + 1)).slice(-3) + '.webp';
+        var mine = frames, im = frames[i] = new Image(); im.decoding = 'async';
+        im.onload = function () { im.ok = true; if (mine === frames && Math.abs(i - shown * (set.n - 1)) < 9) { last = -1; kick(); } res(); };
+        im.onerror = res; im.src = 'assets/seq/' + set.dir + '/' + ('00' + (i * set.step + 1)).slice(-3) + '.webp';
       });
     }
     // Coarse first, so scrolling early still has frames to show, then fill the gaps
-    var order = [];
-    [16, 8, 4, 2, 1].forEach(function (st) { for (var i = 0; i < set.n; i += st) if (order.indexOf(i) < 0) order.push(i); });
-    load(0).then(function () { shown = target; paint(shown); for (var k = 0; k < 6; k++) (function next() { var i = order.shift(); if (i !== undefined) load(i).then(next); })(); });
+    function start() {
+      var order = [], mine = frames;
+      [16, 8, 4, 2, 1].forEach(function (st) { for (var i = 0; i < set.n; i += st) if (order.indexOf(i) < 0) order.push(i); });
+      load(0).then(function () { if (mine !== frames) return; shown = target; last = -1; paint(shown); for (var k = 0; k < 6; k++) (function next() { if (mine !== frames) return; var i = order.shift(); if (i !== undefined) load(i).then(next); })(); });
+    }
+    start();
+    portrait.addEventListener('change', function () { set = pick(); frames = []; last = -1; start(); });
     addEventListener('scroll', read, { passive: true }); addEventListener('resize', function () { size(); read(); });
     size(); read(); paint(target);
   }
@@ -83,8 +90,9 @@
   /* Films: play only while visible, never on reduced motion or data saver */
   $$('video[data-src]').forEach(function (v) {
     if (still || (navigator.connection && navigator.connection.saveData)) return;
+    v.addEventListener('playing', function () { v.classList.add('live'); }); // stays hidden if the phone blocks autoplay
     new IntersectionObserver(function (e) {
-      if (e[0].isIntersecting) { if (!v.src) v.src = v.dataset.src; var p = v.play(); if (p) p.catch(function () {}); } else if (v.src) v.pause();
+      if (e[0].isIntersecting) { if (!v.src) v.src = matchMedia('(max-width:900px)').matches ? v.dataset.src.replace('.mp4', '-m.mp4') : v.dataset.src; var p = v.play(); if (p) p.catch(function () {}); } else if (v.src) v.pause();
     }, { rootMargin: '200px' }).observe(v);
   });
 
@@ -94,6 +102,16 @@
     a.addEventListener('mouseenter', on); a.addEventListener('focus', on);
   });
 
+  /* Phone action bar: appears once the page's own opening buttons have scrolled away */
+  var dock = $('.dock');
+  if (dock) {
+    var first = $('.seq,.film.top'), typing = false;
+    var readDock = function () { var on = !typing && first.getBoundingClientRect().bottom < innerHeight * .4; dock.classList.toggle('show', on); };
+    addEventListener('scroll', readDock, { passive: true }); readDock();
+    doc.addEventListener('focusin', function (e) { typing = e.target.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea'); readDock(); });
+    doc.addEventListener('focusout', function () { typing = false; readDock(); });
+  }
+
   /* Load trail */
   var trail = $$('.steps li');
   if (trail.length) {
@@ -102,8 +120,9 @@
       trail.forEach(function (li, i) { li.classList.toggle('on', i === n); });
       media.forEach(function (m) { m.classList.toggle('on', m.id === trail[n].dataset.show); });
     };
+    var stacked = matchMedia('(max-width:900px) and (min-height:501px)');
     var readTrail = function () {
-      var line = innerWidth <= 900 ? $('.trail-media').getBoundingClientRect().bottom + 70 : innerHeight * .5, n = 0;
+      var line = stacked.matches ? $('.trail-media').getBoundingClientRect().bottom + 70 : innerHeight * .5, n = 0;
       trail.forEach(function (li, i) { if (li.getBoundingClientRect().top < line) n = i; });
       show(n);
     };
@@ -242,6 +261,7 @@
     var back = $('[data-back]', wiz), next = $('[data-next]', wiz), sub = $('[type=submit]', wiz), st = $('.wiz-nav .status', wiz), cv = $('.sig canvas'), pad;
     var HARD = ['reportable_priority_waste', 'contains_asbestos', 'acid_sulphate_soil'];
     sets.forEach(function (s, i) { var li = doc.createElement('li'), b = doc.createElement('button'); b.type = 'button'; b.textContent = s.dataset.name; b.onclick = function () { if (i <= far) step(i); }; li.appendChild(b); bar.appendChild(li); });
+    var count = doc.createElement('p'); count.className = 'step-n'; count.setAttribute('aria-hidden', 'true'); bar.after(count);
     pad = new window.SignaturePad(cv, { penColor: '#2b1a0e' });
     var fit = function () {
       if (!cv.offsetWidth) return; var r = Math.max(devicePixelRatio || 1, 1), d = pad.toData();
@@ -255,6 +275,7 @@
       at = i; far = Math.max(far, i);
       sets.forEach(function (s, k) { s.classList.toggle('on', k === i); });
       $$('li', bar).forEach(function (li, k) { li.className = k === i ? 'now' : k <= far ? 'past' : ''; $('button', li).disabled = k > far; if (k === i) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
+      count.textContent = 'Step ' + (i + 1) + ' of ' + sets.length + ': ' + sets[i].dataset.name;
       back.hidden = !i; next.hidden = i === sets.length - 1; sub.hidden = !next.hidden; say(st, '');
       if (sets[i].contains(cv)) fit();
       if (sets[i].hasAttribute('data-review')) review();
@@ -302,9 +323,10 @@
     step(0, true);
     wiz.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (at < sets.length - 1) { next.click(); return; } // the keyboard's Go key moves on a step
       for (var i = 0; i < sets.length - 1; i++) { if (!valid(i)) { step(i); valid(i); return; } }
       sub.disabled = true; say(st, 'Submitting…'); $('[name=sig_image]', wiz).value = cv.toDataURL('image/png');
-      send(wiz).then(function (d) { review(); wipe(); $('.saved').classList.remove('show'); bar.hidden = true; finish(wiz, d); }).catch(function () { sub.disabled = false; say(st, FAIL, true); });
+      send(wiz).then(function (d) { review(); wipe(); $('.saved').classList.remove('show'); bar.hidden = count.hidden = true; finish(wiz, d); }).catch(function () { sub.disabled = false; say(st, FAIL, true); });
     });
     $('[data-print]').onclick = function () {
       wiz.hidden = false; wiz.classList.add('all'); doc.body.classList.add('printing'); print();
