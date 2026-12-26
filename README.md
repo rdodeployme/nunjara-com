@@ -11,3 +11,5 @@ Static six-page site with three PHP form handlers. No build step.
 
 The opening sequence is the image set in `assets/seq` (`d` desktop, `m` phone). Scrolling picks the frame.
 Material close-ups and the opening sequence are generated illustrations. The truck photo and site map come from the December capability statement; the plant photos come from the current site.
+
+`declaration-pdf.php` builds the PDF copy attached to each soil declaration email. It uses FPDF, kept in `lib/fpdf`.
