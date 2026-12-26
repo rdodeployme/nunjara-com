@@ -251,7 +251,7 @@
     var verdict = function () {
       var m = picked(), other = m.indexOf('other') > -1, ok = m.filter(function (x) { return x !== 'other'; });
       var yes = Object.keys(Q).filter(function (k) { return ans(k) === 'Yes'; }), un = Object.keys(Q).filter(function (k) { return ans(k) === 'Not sure'; });
-      var call = '<a class="btn" href="tel:+61464000999">Call 0464 000 999</a>';
+      var call = '<a class="btn" href="tel:+61464000999">Call 0464 000 999</a><a class="btn line" href="tel:+61418524602">Call 0418 524 602</a>';
       function box(c, h, p, a) { return '<div class="verdict ' + c + '"><h3>' + h + '</h3>' + p + '</div><div class="acts">' + a + '</div>'; }
       if (yes.length) return box('no', 'We can’t take this load', '<p>Nunjara can’t accept material containing ' + yes.map(function (k) { return Q[k]; }).join(' or ') + '. It needs to go to a facility licensed for it.</p>', '<a class="btn line" href="contact.html">Contact us</a>');
       if (!ok.length) return box('no', 'That’s not one of our materials', '<p>We take clean fill, green waste, timber, and bricks, concrete and rubble. General rubbish needs to go to a transfer station or landfill.</p>', '<a class="btn line" href="what-we-take.html">See what we take</a>');
@@ -312,7 +312,7 @@
     $('.ref', d).textContent = data.reference ? 'Reference ' + data.reference : 'Preview only. The form is complete and valid, but nothing was sent.';
     var h = $('h2', d); h.tabIndex = -1; h.focus({ preventScroll: true }); d.scrollIntoView({ block: 'center' });
   }
-  var FAIL = 'It didn’t send. Try again, or call 0464 000 999.';
+  var FAIL = 'It didn’t send. Try again, or call 0464 000 999 or 0418 524 602.';
   $$('form[data-simple]').forEach(function (f) {
     var st = $('.status', f), btn = $('button[type=submit]', f);
     f.addEventListener('submit', function (e) {
