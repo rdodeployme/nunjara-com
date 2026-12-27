@@ -26,67 +26,6 @@
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && head.classList.contains('open')) { menu(false); burger.focus(); } });
   matchMedia('(min-width:1081px)').addEventListener('change', function () { menu(false); });
 
-  /* Opening sequence: the scroll position picks the frame */
-  var seq = $('.seq');
-  if (seq && !still) {
-    var canvas = $('canvas', seq), ctx = canvas.getContext('2d'), stage = $('.stage', seq);
-    var portrait = matchMedia('(max-width:760px) and (orientation:portrait)'), phone = matchMedia('(max-height:500px), (max-width:760px)').matches;
-    // Phones held sideways use every third wide frame, which keeps the download close to the upright set
-    function pick() { var s = !portrait.matches && phone ? 3 : 1, n = +seq.dataset[portrait.matches ? 'm' : 'd']; return { dir: portrait.matches ? 'm' : 'd', step: s, n: Math.ceil(n / s) }; }
-    var set = pick(), frames = [], beats = $$('.beat', seq), gauge = $('.gauge i', seq);
-    var target = 0, shown = 0, last = -1, raf = 0;
-    seq.classList.add('on');
-    function size() {
-      var r = Math.min(devicePixelRatio || 1, phone ? 2 : 1.5), w = Math.round(stage.clientWidth * r), h = Math.round(stage.clientHeight * r);
-      if (w === canvas.width && h === canvas.height) return; // the address bar sliding away also fires resize
-      canvas.width = w; canvas.height = h; last = -1; kick();
-    }
-    function nearest(i) { for (var d = 0; d < set.n; d++) { if (frames[i - d] && frames[i - d].ok) return i - d; if (frames[i + d] && frames[i + d].ok) return i + d; } return -1; }
-    function draw(i) {
-      var k = nearest(i); if (k < 0 || k === last) return; last = k;
-      var im = frames[k], s = Math.max(canvas.width / im.naturalWidth, canvas.height / im.naturalHeight);
-      var w = im.naturalWidth * s, h = im.naturalHeight * s;
-      ctx.drawImage(im, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
-    }
-    // [fade in start, in end, out start, out end] as a share of the scroll
-    var win = [[-1, -1, .1, .18], [.2, .27, .46, .55], [.72, .82, 2, 2]];
-    function paint(p) {
-      draw(Math.round(clamp(p / .92, 0, 1) * (set.n - 1)));
-      beats.forEach(function (b, i) {
-        var w = win[i], o = Math.min(clamp((p - w[0]) / (w[1] - w[0] || 1), 0, 1), 1 - clamp((p - w[2]) / (w[3] - w[2] || 1), 0, 1));
-        if (i === 0 && p <= w[2]) o = 1;
-        b.style.opacity = o; b.style.visibility = o > .02 ? 'visible' : 'hidden';
-        b.style.transform = 'translateY(' + ((p < w[1] ? 1 : -1) * (1 - o) * 36) + 'px)';
-      });
-      gauge.style.transform = 'scaleY(' + p + ')';
-    }
-    function tick() {
-      raf = 0; shown += (target - shown) * .16;
-      if (Math.abs(target - shown) < .0006) shown = target;
-      paint(shown); if (shown !== target) kick();
-    }
-    function kick() { if (!raf) raf = requestAnimationFrame(tick); }
-    function read() { target = clamp(-seq.getBoundingClientRect().top / (seq.offsetHeight - stage.offsetHeight), 0, 1); kick(); }
-    function load(i) {
-      if (frames[i]) return Promise.resolve();
-      return new Promise(function (res) {
-        var mine = frames, im = frames[i] = new Image(); im.decoding = 'async';
-        im.onload = function () { im.ok = true; if (mine === frames && Math.abs(i - shown * (set.n - 1)) < 9) { last = -1; kick(); } res(); };
-        im.onerror = res; im.src = 'assets/seq/' + set.dir + '/' + ('00' + (i * set.step + 1)).slice(-3) + '.webp';
-      });
-    }
-    // Coarse first, so scrolling early still has frames to show, then fill the gaps
-    function start() {
-      var order = [], mine = frames;
-      [16, 8, 4, 2, 1].forEach(function (st) { for (var i = 0; i < set.n; i += st) if (order.indexOf(i) < 0) order.push(i); });
-      load(0).then(function () { if (mine !== frames) return; shown = target; last = -1; paint(shown); for (var k = 0; k < 6; k++) (function next() { if (mine !== frames) return; var i = order.shift(); if (i !== undefined) load(i).then(next); })(); });
-    }
-    start();
-    portrait.addEventListener('change', function () { set = pick(); frames = []; last = -1; start(); });
-    addEventListener('scroll', read, { passive: true }); addEventListener('resize', function () { size(); read(); });
-    size(); read(); paint(target);
-  }
-
   /* Films: play only while visible, never on reduced motion or data saver */
   $$('video[data-src]').forEach(function (v) {
     if (still || (navigator.connection && navigator.connection.saveData)) return;
@@ -105,7 +44,7 @@
   /* Phone action bar: appears once the page's own opening buttons have scrolled away */
   var dock = $('.dock');
   if (dock) {
-    var first = $('.seq,.film.top,.slabs'), typing = false;
+    var first = $('.film.top,.slabs'), typing = false;
     var readDock = function () { var on = !typing && first.getBoundingClientRect().bottom < innerHeight * .4; dock.classList.toggle('show', on); };
     addEventListener('scroll', readDock, { passive: true }); readDock();
     doc.addEventListener('focusin', function (e) { typing = e.target.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea'); readDock(); });
@@ -137,96 +76,6 @@
     var d = plant[n].dataset; $$('.plant-pic img').forEach(function (im) { var on = im.classList.contains('p-' + d.p); im.classList.toggle('on', on); if (on) { im.style.transformOrigin = d.o; im.style.transform = 'scale(' + d.z + ')'; } });
   });
 
-  /* Load to product: a steel screen passes through the photo. Raw material above it, finished product below. */
-  var turn = $('.turn-track');
-  if (turn && !still) (function () {
-    var tstage = $('.turn-stage'), tp = $$('.turn-pair', turn), off = doc.createElement('canvas'), gl = off.getContext('webgl', { alpha: false, antialias: false });
-    // Drawn off screen, then copied to a plain canvas: some browsers clip a live WebGL layer under a sticky header
-    var cvs = doc.createElement('canvas'), c2 = cvs.getContext('2d', { alpha: false });
-    if (!gl) return;
-    var VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
-    var FS = [
-      'precision highp float;uniform sampler2D A,B;uniform vec2 R,IA,IB;uniform float L,M;',
-      'float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
-      'float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(vec2(i,7.)),h(vec2(i+1.,7.)),f);}',
-      'vec2 cov(vec2 p,vec2 I){float s=max(R.x/I.x,R.y/I.y);return (p-R*.5)/(I*s)+.5;}',
-      'vec3 ta(vec2 p){return texture2D(A,cov(p,IA)).rgb;}vec3 tb(vec2 p){return texture2D(B,cov(p,IB)).rgb;}',
-      'void main(){vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float U=min(R.y,R.x*1.6);float ln=L;',
-      // dropping in a new load: a ragged edge of lumps instead of steel
-      ' if(M<.5)ln+=(n1(p.x/U*9.)+.5*n1(p.x/U*31.)-.75)*U*.12;',
-      ' float d=(p.y-ln)/U;vec3 c;',
-      ' if(d<0.){c=ta(p);c*=mix(.72,1.,smoothstep(0.,.16,-d));}else{',
-      '  c=tb(p)*mix(.3,1.,smoothstep(0.,.42,d));',
-      '  for(int k=0;k<3;k++){float s=U*(k==0?.030:k==1?.018:.011),rng=k==0?.13:k==1?.3:.52;float fk=float(k);',
-      '   vec2 q=vec2(p.x+fk*13.,p.y-L*(1.6+fk*.35));q.y+=h(vec2(floor(q.x/s),fk))*s*9.;vec2 g=floor(q/s);float r=h(g+fk*17.);',
-      '   vec2 o=vec2(h(g+3.1),h(g+9.7))*.44+.28;float rad=(.16+.26*h(g+5.3))*(1.-.35*fk/2.);',
-      '   vec2 e=q/s-g-o;float ang=h(g+1.9)*3.14;e=mat2(cos(ang),-sin(ang),sin(ang),cos(ang))*e;e.y*=1.35;',
-      '   float keep=step(pow(clamp(d/rng,0.,1.),.55),r)*step(d,rng);float m=keep*smoothstep(rad,rad*.72,length(e));',
-      '   vec2 src=vec2((g.x+o.x)*s-fk*13.,ln-U*(.04+.2*h(g+21.)))+e*s*.9;c=mix(c,ta(src)*(1.08-e.y/rad*.45),m);}}',
-      // the screen deck seen side-on: round wires with one wire weaving between them
-      ' if(M>.5){float w=U*.062,x=p.x/w,y=(p.y-L)/w;c*=mix(1.,.45,smoothstep(1.1,.0,abs(y-.25)));',
-      '  float wy=cos(3.14159*x)*.3,sl=-sin(3.14159*x)*.94;float dw=(y-wy)/sqrt(1.+sl*sl);float fx=fract(x+.5)-.5;float dc=length(vec2(fx,y));',
-      '  vec3 st=vec3(.62,.50,.39);float tw=.115;if(abs(dw)<tw){float z=sqrt(1.-dw*dw/(tw*tw));c=st*(.16+.55*z+.75*pow(max(0.,z*.8-dw/tw*.6),6.));}',
-      '  if(dc<.185){float z=sqrt(1.-dc*dc/.0343);c=st*(.12+.42*z+.85*pow(max(0.,dot(vec3(fx,y,0.)/.185,vec3(-.35,-.62,0.))+z*.7),7.));}}',
-      ' float v=smoothstep(1.,.35,length((p/R-.5)*vec2(1.1,1.2)));gl_FragColor=vec4(c*mix(.52,.86,v),1.);}'].join('\n');
-    function sh(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }
-    var pr, un = {};
-    try {
-      pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
-      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-      gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'a'); gl.linkProgram(pr); gl.useProgram(pr); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      ['A', 'B', 'R', 'IA', 'IB', 'L', 'M'].forEach(function (k) { un[k] = gl.getUniformLocation(pr, k); });
-    } catch (x) { return; }
-    var N = tp.length, px = matchMedia('(max-width:820px),(max-height:500px)').matches ? 800 : 1120, raf2 = 0, ready = false;
-    function tex(name) {
-      return new Promise(function (ok, no) {
-        var im = new Image(); im.onerror = no; im.onload = function () {
-          try {
-            var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
-            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
-            [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (q) { gl.texParameteri(gl.TEXTURE_2D, q[0], q[1]); });
-            ok({ t: t, w: im.naturalWidth, h: im.naturalHeight });
-          } catch (x) { no(x); }
-        };
-        im.src = 'assets/img/' + name + '-' + px + '.webp';
-      });
-    }
-    function ease(x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
-    var sets = [];
-    function draw2() {
-      raf2 = 0; if (!ready) return;
-      var H = tstage.offsetHeight, W = tstage.clientWidth, box = turn.getBoundingClientRect();
-      if (box.bottom < -50 || box.top > innerHeight + 50) return;
-      var r = Math.min(devicePixelRatio || 1, 1.5), cw = Math.round(W * r), ch = Math.round(H * r);
-      if (cvs.width !== cw || cvs.height !== ch) { off.width = cvs.width = cw; off.height = cvs.height = ch; gl.viewport(0, 0, cw, ch); }
-      var g = clamp(-box.top / (turn.offsetHeight - H), 0, 1) * (N - .22), i = Math.min(N - 1, Math.floor(g)), t = g - i;
-      var over = .09, l, up = 1, a = i, z = i; // l runs from below the frame (all raw) to above it (all product)
-      if (t < .78 || i === N - 1) l = 1 + over - ease((t - .1) / .5) * (1 + 2 * over);
-      else { up = 0; a = i + 1; l = -over + ease((t - .78) / .22) * (1 + 2 * over); }
-      var y = l * H;
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sets[a][0].t); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, sets[z][1].t);
-      gl.uniform1i(un.A, 0); gl.uniform1i(un.B, 1); gl.uniform2f(un.R, cw, ch); gl.uniform2f(un.IA, sets[a][0].w, sets[a][0].h); gl.uniform2f(un.IB, sets[z][1].w, sets[z][1].h);
-      gl.uniform1f(un.L, y * r); gl.uniform1f(un.M, up); gl.drawArrays(gl.TRIANGLES, 0, 3); c2.drawImage(off, 0, 0);
-      tp.forEach(function (p, k) {
-        $('.t-in', p).style.clipPath = k === a ? 'inset(0 0 ' + Math.max(0, H - y) + 'px 0)' : 'inset(0 0 100% 0)';
-        $('.t-out', p).style.clipPath = k === z ? 'inset(' + Math.max(0, y) + 'px 0 0 0)' : 'inset(100% 0 0 0)';
-        p.classList.toggle('act', k === z && l < .45);
-      });
-    }
-    function ask() { if (!raf2) raf2 = requestAnimationFrame(draw2); }
-    new IntersectionObserver(function (e, ob) {
-      if (!e[0].isIntersecting) return; ob.disconnect();
-      Promise.all(tp.map(function (p) { return Promise.all([tex(p.dataset.in), tex(p.dataset.out)]); })).then(function (s) {
-        // Switch before the reader arrives, and hold their place if they're already past it
-        var after = turn.getBoundingClientRect().bottom < 0, h0 = root.scrollHeight;
-        sets = s; ready = true; tstage.insertBefore(cvs, tstage.firstChild); turn.classList.add('on'); turn.style.setProperty('--n', N);
-        if (after) scrollBy({ top: root.scrollHeight - h0, behavior: 'instant' });
-        draw2(); addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask);
-      }).catch(function () {}); // the plain before-and-after pictures stay
-    }, { rootMargin: '250% 0px' }).observe(turn);
-    off.addEventListener('webglcontextlost', function (e) { e.preventDefault(); ready = false; turn.classList.remove('on'); cvs.remove(); tp.forEach(function (p) { $('.t-in', p).style.clipPath = $('.t-out', p).style.clipPath = ''; }); });
-  })();
-
   /* Load checker */
   var ck = $('.checker');
   if (ck) {
@@ -254,7 +103,7 @@
       var call = '<a class="btn" href="tel:+61464000999">Call 0464 000 999</a><a class="btn line" href="tel:+61418524602">Call 0418 524 602</a>';
       function box(c, h, p, a) { return '<div class="verdict ' + c + '"><h3>' + h + '</h3>' + p + '</div><div class="acts">' + a + '</div>'; }
       if (yes.length) return box('no', 'We can’t take this load', '<p>Nunjara can’t accept material containing ' + yes.map(function (k) { return Q[k]; }).join(' or ') + '. It needs to go to a facility licensed for it.</p>', '<a class="btn line" href="contact.html">Contact us</a>');
-      if (!ok.length) return box('no', 'That’s not one of our materials', '<p>We take clean fill, green waste, timber, and bricks, concrete and rubble. General rubbish needs to go to a transfer station or landfill.</p>', '<a class="btn line" href="what-we-take.html">See what we take</a>');
+      if (!ok.length) return box('no', 'That’s not one of our materials', '<p>We take clean fill, green waste, timber, concrete, bricks, rubble and plaster. General rubbish needs to go to a transfer station or landfill.</p>', '<a class="btn line" href="what-we-take.html">See what we take</a>');
       var notes = [];
       if (ans('ck_heavy') === 'No') notes.push('The site takes heavy vehicles only. Utes, cars and light trailers can’t come in.');
       if (un.length) notes.push('Get a waste classification before booking. You weren’t sure about ' + un.map(function (k) { return Q[k]; }).join(' or ') + '.');
@@ -314,14 +163,6 @@
     var h = $('h2', d); h.tabIndex = -1; h.focus({ preventScroll: true }); d.scrollIntoView({ block: 'center' });
   }
   var FAIL = 'It didn’t send. Try again, or call 0464 000 999 or 0418 524 602.';
-  /* Booking: the site is shut on Sundays and Saturday afternoons */
-  var day = $('#l-date'), slot = $('#l-time');
-  function hours() {
-    var d = day.value ? new Date(day.value + 'T12:00').getDay() : -1;
-    day.setCustomValidity(d === 0 ? 'We’re closed on Sundays. Pick another day.' : '');
-    slot.setCustomValidity(d === 6 && /^Afternoon/.test(slot.value) ? 'We close at 12pm on Saturdays. Pick a morning or a weekday.' : '');
-  }
-  if (day) [day, slot].forEach(function (e) { e.addEventListener('change', hours); });
   /* Site rules: share sheet on phones, copied link elsewhere */
   var share = $('[data-share]');
   if (share) share.addEventListener('click', function () {

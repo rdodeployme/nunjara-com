@@ -9,7 +9,7 @@ Static six-page site with three PHP form handlers. No build step.
 2. In all six pages, remove `data-preview="1"` from `<html>`, the `robots` line and the yellow `<div class="draft">` bar.
 3. Upload everything, then send one test through each form.
 
-The opening sequence is the image set in `assets/seq` (`d` desktop, `m` phone). Scrolling picks the frame.
-Material close-ups and the opening sequence are generated illustrations. The truck photo and site map come from the December capability statement; the plant photos come from the current site.
+**Home page films:** `tip-fill`, `tip-green`, `screen-soil` and `shred-green` in `assets/video` are generated stand-ins. To swap in real footage, replace `NAME.mp4` (1280 wide), `NAME-m.mp4` (854 wide) and the still `assets/img/NAME-1280.webp` / `NAME-800.webp`, then delete that film's `<span class="stand">`.
+Material close-ups are generated illustrations. The truck photo and site map come from the December capability statement; the plant photos come from the current site.
 
 `declaration-pdf.php` builds the PDF copy attached to each soil declaration email. It uses FPDF, kept in `lib/fpdf`.

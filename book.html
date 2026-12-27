@@ -16,7 +16,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/lato-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/styles.css?v=8">
+<link rel="stylesheet" href="assets/styles.css?v=9">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -27,8 +27,8 @@
 <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i><i></i><i></i></button>
 <nav class="nav" id="nav" aria-label="Main">
 <a href="what-we-take.html">What we take</a>
-<a href="crushing-and-screening.html">Crushing and screening</a>
-<a href="soil-supply.html">Soil supply</a>
+<a href="soil-supply.html">Soil and mulch</a>
+<a href="crushing-and-screening.html">Contract crushing</a>
 <a href="contact.html">Contact</a>
 <a class="btn" href="book.html" aria-current="page">Book or declare a load</a>
 <a class="btn line nav-call" href="tel:+61464000999">Call 0464 000 999</a>
@@ -38,7 +38,7 @@
 
 <section class="light plain formsec"><div class="wrap" style="max-width:calc(1040px + 2*var(--gut))">
 <h1 style="color:var(--brown)">Book or declare a load</h1><p class="lede">Wait for our confirmation before you send the truck.</p>
-<div class="tabs" role="tablist" style="margin-top:36px"><a href="#soil" role="tab" aria-controls="soil" aria-selected="true"><b>Soil or fill</b><span>Signed declaration, about 10 minutes</span></a><a href="#load" role="tab" aria-controls="load" aria-selected="false"><b>Green waste, timber or rubble</b><span>Quick booking, no declaration</span></a></div>
+<div class="tabs" role="tablist" style="margin-top:36px"><a href="#soil" role="tab" aria-controls="soil" aria-selected="true"><b>Soil or fill</b><span>Signed declaration, about 10 minutes</span></a><a href="#load" role="tab" aria-controls="load" aria-selected="false"><b>Green waste, timber, rubble or plaster</b><span>Quick booking, no declaration</span></a></div>
 
 <div id="soil" role="tabpanel">
 <p class="saved">Your saved answers are back. <button type="button" class="text-btn" data-fresh>Start again</button></p>
@@ -79,31 +79,31 @@
 <div id="load" role="tabpanel" hidden>
 <form class="form" id="load-form" action="send-load.php" method="POST" novalidate data-simple data-done="load-done"><p class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
 <h2>Book a load</h2><p class="help">For soil, use the <a href="#soil">soil declaration</a> instead.</p>
-<div class="fld" style="margin-top:24px"><span class="lab">What’s in the load?</span><div class="opts" data-one role="radiogroup" aria-label="Material"><label class="opt"><input type="radio" name="materials[]" value="Green waste" ><i></i><span>Green waste</span></label><label class="opt"><input type="radio" name="materials[]" value="Timber" ><i></i><span>Timber</span></label><label class="opt"><input type="radio" name="materials[]" value="Bricks, concrete and rubble" ><i></i><span>Bricks, concrete and rubble</span></label></div><p class="help">One material a load. Book each one separately.</p></div>
+<div class="fld" style="margin-top:24px"><span class="lab">What’s in the load?</span><div class="opts" data-one role="radiogroup" aria-label="Material"><label class="opt"><input type="radio" name="materials[]" value="Green waste" ><i></i><span>Green waste</span></label><label class="opt"><input type="radio" name="materials[]" value="Timber" ><i></i><span>Timber</span></label><label class="opt"><input type="radio" name="materials[]" value="Bricks, concrete and rubble" ><i></i><span>Bricks, concrete and rubble</span></label><label class="opt"><input type="radio" name="materials[]" value="Plaster" ><i></i><span>Plaster</span></label></div><p class="help">One material a load. Book each one separately.</p></div>
 <div class="grid"><div class="fld"><label for="l-company">Company</label><input id="l-company" name="company" type="text" enterkeyhint="next" autocomplete="organization" required></div><div class="fld"><label for="l-name">Contact name</label><input id="l-name" name="contact_name" type="text" enterkeyhint="next" autocomplete="name" required></div><div class="fld"><label for="l-phone">Phone</label><input id="l-phone" name="phone" type="tel" enterkeyhint="next" autocomplete="tel" required></div><div class="fld"><label for="l-email">Email</label><input id="l-email" name="email" type="email" enterkeyhint="next" autocomplete="email" required></div>
 <div class="fld full"><label for="l-source">Where is it from?</label><input id="l-source" name="source_address" type="text" enterkeyhint="next" required aria-describedby="l-source-h"><p class="help" id="l-source-h">Street address or suburb</p></div>
 <div class="fld"><label for="l-qty">Approximate quantity</label><input id="l-qty" name="quantity" type="text" enterkeyhint="next" placeholder="For example 20 m³ or 12 tonnes" required></div><div class="fld"><label for="l-truck">Vehicle</label><select id="l-truck" name="vehicle" required><option value="">Choose</option><option>Skip truck</option><option>Hooklift</option><option>Tipper</option><option>Truck and trailer</option><option>Semi-trailer or B-double</option><option>Other heavy vehicle</option></select></div>
-<div class="fld"><label for="l-date">Preferred day</label><input id="l-date" name="preferred_date" type="date" enterkeyhint="next" data-future required aria-describedby="l-date-h"><p class="help" id="l-date-h">Closed Sundays</p></div><div class="fld"><label for="l-time">Preferred time</label><select id="l-time" name="preferred_time" required><option value="">Choose</option><option>Morning</option><option>Afternoon (weekdays only)</option><option>Any time</option></select></div>
+<div class="fld"><label for="l-date">Preferred day</label><input id="l-date" name="preferred_date" type="date" enterkeyhint="next" data-future required aria-describedby="l-date-h"><p class="help" id="l-date-h">Any day, weekends included</p></div><div class="fld"><label for="l-time">Preferred time</label><select id="l-time" name="preferred_time" required><option value="">Choose</option><option>Morning</option><option>Afternoon</option><option>Evening</option><option>Overnight</option><option>Any time</option></select></div>
 <div class="fld full"><label for="l-notes">Anything we should know? <span class="opt-n">(optional)</span></label><textarea id="l-notes" name="notes" placeholder="Painted or treated timber, oversize pieces, more than one truckload"></textarea></div>
 <div class="full"><label class="confirm"><input type="checkbox" name="confirm_clean" value="yes" required><span>This load is sorted. It has no asbestos, contaminated material or general rubbish in it.</span></label></div></div>
 <div class="form-end"><button class="btn" type="submit">Request this booking</button><span class="status" role="status"></span></div></form>
 <div class="form done" id="load-done"><h2>Booking request received</h2><p class="ref"></p><p>We’ll confirm your time within one business day. Please don’t send the truck until we have.</p><div class="acts" style="margin-top:22px"><a class="btn" href="#rules">Read the site rules</a></div></div>
 </div></div></section>
 <section id="rules" aria-labelledby="ru"><div class="wrap two"><div><h2 id="ru">Send this to your driver</h2><p class="lede">Report to the site office on arrival. Don’t go to the weighbridge or tip until you’ve checked in.</p><p class="mute">Drivers who don’t follow the rules may be refused entry or asked to leave. By entering the site you agree to follow them.</p><div class="acts" style="margin-top:28px"><button class="btn" type="button" data-share>Share the site rules</button></div><p class="status" role="status" style="margin-top:14px;color:var(--gold)" data-share-note></p></div>
-<dl class="rows"><div><dt>Wear</dt><dd>Hi-vis at all times, enclosed safety boots with protective toe caps, and a hard hat in active processing areas.</dd></div><div><dt>Radio</dt><dd>A working UHF two-way radio in every truck, on channel 17 the whole time you’re on site.</dd></div><div><dt>Vehicle</dt><dd>Heavy vehicles only. No cars, utes or light trailers.</dd></div><div><dt>Leave behind</dt><dd>No children, no dogs or other animals, no thongs, sandals or open footwear.</dd></div><div><dt>Inspection</dt><dd>Every load is inspected and accepted at the weighbridge.</dd></div><div><dt>Hours</dt><dd>Monday to Friday <span class="nw">7am to 5pm</span>, Saturday <span class="nw">7am to 12pm</span>.</dd></div></dl></div></section>
+<dl class="rows"><div><dt>Wear</dt><dd>Hi-vis at all times, enclosed safety boots with protective toe caps, and a hard hat in active processing areas.</dd></div><div><dt>Radio</dt><dd>A working UHF two-way radio in every truck, on channel 17 the whole time you’re on site.</dd></div><div><dt>Vehicle</dt><dd>Heavy vehicles only. No cars, utes or light trailers.</dd></div><div><dt>Leave behind</dt><dd>No children, no dogs or other animals, no thongs, sandals or open footwear.</dd></div><div><dt>Inspection</dt><dd>Every load is inspected and accepted at the weighbridge.</dd></div><div><dt>Hours</dt><dd>Client access 24 hours, 7 days, for confirmed bookings. Office open Monday to Friday <span class="nw">7am to 5pm</span>, Saturday <span class="nw">7am to 12pm</span>. We’ll send arrival instructions if you’re coming outside office hours.</dd></div></dl></div></section>
 </main>
 
 <footer><div class="wrap">
 <div class="fcols">
-<div><a class="mark" href="index.html" aria-label="Nunjara Recycling, home"><b>Nunjara</b><span>Recycling</span></a><p style="margin-top:22px;max-width:23em">A tip for sorted trade loads and a supplier of screened soil. Moorabool, west of Geelong.</p></div>
-<div><h2>Tip a load</h2><ul><li><a href="what-we-take.html">What we take</a></li><li><a href="book.html?type=soil">Soil declaration</a></li><li><a href="book.html?type=load">Book green waste, timber or rubble</a></li><li><a href="book.html#rules">Site rules</a></li></ul></div>
+<div><a class="mark" href="index.html" aria-label="Nunjara Recycling, home"><b>Nunjara</b><span>Recycling</span></a><p style="margin-top:22px;max-width:23em">A recycling centre for clean fill, green waste, timber, concrete, bricks, rubble and plaster. Moorabool, west of Geelong.</p></div>
+<div><h2>Tip a load</h2><ul><li><a href="what-we-take.html">What we take</a></li><li><a href="book.html?type=soil">Soil declaration</a></li><li><a href="book.html?type=load">Book any other load</a></li><li><a href="book.html#rules">Site rules</a></li></ul></div>
 <div><h2>Buy or hire</h2><ul><li><a href="soil-supply.html">Soil supply</a></li><li><a href="crushing-and-screening.html">Crushing and screening</a></li><li><a href="contact.html">Contact</a></li></ul></div>
-<div><h2>Call or visit</h2><ul><li><a href="tel:+61464000999">0464 000 999</a></li><li><a href="tel:+61418524602">0418 524 602</a></li><li><a href="mailto:richard@nunjara.com">richard@nunjara.com</a></li><li>Atkinson’s Road, Moorabool VIC</li><li>Mon to Fri, <span class="nw">7am to 5pm</span></li><li>Saturday, <span class="nw">7am to 12pm</span></li></ul></div>
+<div><h2>Call or visit</h2><ul><li><a href="tel:+61464000999">0464 000 999</a></li><li><a href="tel:+61418524602">0418 524 602</a></li><li><a href="mailto:richard@nunjara.com">richard@nunjara.com</a></li><li>Atkinson’s Road, Moorabool VIC</li><li>Client access 24 hours, 7 days</li><li>Office: Mon to Fri <span class="nw">7am to 5pm</span>, Sat <span class="nw">7am to 12pm</span></li></ul></div>
 </div>
 <p class="ack">Nunjara Recycling acknowledges the Wadawurrung People as the Traditional Owners of the land where we work, and pays respect to Elders past and present.</p>
-<div class="base"><span>EPA Victoria registrations R000314340 and R000314341</span><span>No asbestos, contaminated soil or general rubbish</span><span>Material close-ups are illustrative</span></div>
+<div class="base"><span>EPA Victoria registrations R000314340 and R000314341</span><span>No asbestos, contaminated soil or general rubbish</span><span>Material close-ups and some footage are illustrative</span></div>
 </div></footer>
 <script src="assets/js/signature_pad.umd.min.js"></script>
-<script src="assets/site.js?v=8"></script>
+<script src="assets/site.js?v=9"></script>
 </body>
 </html>
