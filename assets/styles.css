@@ -171,7 +171,7 @@ section{position:relative;padding-block:clamp(72px,10vw,150px)}
 /* what we take: four slabs */
 .slabs{padding:0;margin-top:calc(-1*var(--head))}
 .slabs-t{position:absolute;z-index:2;left:0;right:0;top:calc(var(--head) + clamp(20px,5vh,60px));pointer-events:none}
-.slabs h1{font-size:clamp(2.6rem,10.4vw,10.6rem);letter-spacing:-.025em;line-height:.95;text-wrap:nowrap}
+.slabs h1{font-size:clamp(min(2.6rem,11.6vw),10.4vw,10.6rem);letter-spacing:-.025em;line-height:.95;text-wrap:nowrap}
 .slabs .strip{height:max(560px,92svh);gap:0}
 .slabs .strip a::after{background:linear-gradient(180deg,rgba(14,8,5,.62),rgba(14,8,5,.12) 45%,rgba(14,8,5,.92))}
 .band{padding-block:clamp(40px,5vw,72px)}.band .wrap{display:flex;justify-content:space-between;align-items:center;gap:28px 60px;flex-wrap:wrap}
@@ -524,3 +524,6 @@ footer li{line-height:1.45;margin-bottom:4px}footer li a{display:inline-block;pa
 .lmap .site b{font:600 clamp(1.7rem,3vw,2.7rem)/1 var(--display);color:var(--gold)}
 .lmap .town{font-size:.95rem;color:#d9bf9c}
 @media(max-width:820px){.near{grid-template-columns:minmax(0,1fr)}.lmap{margin:0 -18px}.lmap .pt{font-size:.92rem}.lmap .town{font-size:.86rem}.lmap .site b{font-size:1.5rem}.lmap .site{padding-right:22px}.lmap .site::before{width:26px;height:26px;right:-13px;margin-top:-13px;border-width:6px}}
+/* touch screens of any width: 44px targets */
+@media(pointer:coarse){.fcols li a,.rows dd a,.rows.divs dt a{display:inline-flex;align-items:center;min-height:44px}.rows dd a+br{display:none}.rows dd a{margin-right:20px}.bar button{min-height:44px}}
+@media(max-width:374px){.lmap .site b{font-size:1.2rem}.lmap .pt{font-size:.84rem}}
