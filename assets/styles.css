@@ -57,13 +57,13 @@ section{position:relative;padding-block:clamp(72px,10vw,150px)}
 .over .head:not(.solid):not(.open){background:transparent}
 .over .head:not(.solid):not(.open)::before{content:"";position:absolute;z-index:-1;inset:0 0 -40px;background:linear-gradient(180deg,rgba(14,8,5,.82),rgba(14,8,5,.62) 55%,rgba(14,8,5,0));pointer-events:none}
 .head .wrap{height:100%;display:flex;align-items:center;justify-content:space-between;gap:24px}
-/* Logo: emblem and lettering as on the original nunjara.com */
-.mark{text-decoration:none;line-height:1;display:flex;align-items:center;gap:12px;flex:none}
-.mark img{width:52px;height:52px;flex:none}
-.mark .words{display:block;font-family:var(--display)}
-.mark b{display:block;font-weight:900;font-size:1.36rem;line-height:1;letter-spacing:.15em;color:#f6dc8a}
-.mark .words>span{display:block;font-weight:700;font-size:.72rem;letter-spacing:.45em;margin-top:5px;color:#d4883a}
-.mark small{display:block;font:400 .72rem var(--body);letter-spacing:.4em;text-transform:uppercase;margin-top:8px;color:#c8a96e}
+/* Logo: the banner lettering from the original nunjara.com. Sizes hang off the font-size of .logo (the height of NUNJARA). */
+.mark{text-decoration:none;display:block;flex:none}
+.logo{display:inline-block;font-family:var(--display);font-size:30px;line-height:1;letter-spacing:0;text-align:center;text-transform:none;white-space:nowrap}
+.logo b{display:block;font-weight:900;font-size:1em;line-height:1;letter-spacing:.15em;margin-right:-.15em;color:#f6dc8a;text-shadow:0 0 .5em rgba(240,160,40,.5),.028em .028em 0 #3d1200}
+.logo span{display:block;font-weight:700;font-size:.254em;line-height:1.36;letter-spacing:.55em;margin:.2em -.55em 0 0;color:#d4883a}
+.logo small{display:block;font-weight:400;font-size:.11em;line-height:1.36;letter-spacing:.5em;margin:.3em -.5em 0 0;color:#c8a96e}
+.head .logo span{font-size:.37em;margin-top:.1em}
 .nav{display:flex;align-items:center;gap:clamp(14px,2vw,30px)}
 .nav a:not(.btn){text-decoration:none;font-weight:700;font-size:.97rem;padding:10px 0;color:#fff;white-space:nowrap;border-bottom:2px solid transparent}
 .nav a:not(.btn):hover,.nav a[aria-current]:not(.btn){border-color:var(--orange)}
@@ -384,7 +384,7 @@ video[data-src]{opacity:0;transition:opacity .5s}video[data-src].live{opacity:1}
 
 footer{background:var(--ink);padding:clamp(56px,7vw,96px) 0 34px;border-top:1px solid var(--line-d)}
 .fcols{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px}
-footer .mark{gap:18px}footer .mark img{width:88px;height:88px}footer .mark b{font-size:1.75rem;letter-spacing:.2em}footer .mark .words>span{font-size:.82rem;letter-spacing:.55em;margin-top:6px}
+footer .logo{font-size:46px}footer .logo small{font-size:11px}
 footer h2{font:700 1rem var(--body);color:var(--gold);letter-spacing:0;margin-bottom:12px}
 footer ul{list-style:none;margin:0;padding:0}
 footer li{line-height:1.45;margin-bottom:4px}footer li a{display:inline-block;padding:6px 0;text-decoration:none}footer li a:hover{text-decoration:underline;text-decoration-color:var(--orange)}
@@ -466,6 +466,10 @@ footer li{line-height:1.45;margin-bottom:4px}footer li a{display:inline-block;pa
 /* home: opener, location, country */
 .opener{min-height:100svh}
 .opener h1{font-size:clamp(3.6rem,17.2vw,17rem);line-height:.86;letter-spacing:-.035em;margin-left:-.04em}
+.opener .hero-logo{font-size:clamp(40px,min(13.6vw,17svh),128px);line-height:1;letter-spacing:0;margin:0 0 .2em;max-width:none}
+.opener .hero-logo b{text-shadow:.028em .028em 0 #3d1200,0 0 .55em rgba(14,8,5,.6)}
+.opener .hero-logo span{font-size:max(.254em,15px);color:#e39a4b;text-shadow:0 0 8px rgba(14,8,5,.95),0 0 22px rgba(14,8,5,.85)}
+.opener .hero-logo small{font-size:max(.11em,11px);color:#f3e2b8;text-shadow:0 0 8px rgba(14,8,5,.95),0 0 18px rgba(14,8,5,.8)}
 .opener p{font-size:clamp(1.2rem,1.9vw,1.7rem);line-height:1.4;max-width:31em;text-wrap:balance}
 .opener strong{color:var(--gold)}
 .stand{display:none}
