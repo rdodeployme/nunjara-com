@@ -13,3 +13,7 @@ Static six-page site with three PHP form handlers. No build step.
 Material close-ups are generated illustrations. The truck photo and site map come from the December capability statement; the plant photos come from the current site.
 
 `declaration-pdf.php` builds the PDF copy attached to each soil declaration email. It uses FPDF, kept in `lib/fpdf`.
+
+## Location map
+
+`assets/locator.svg` is drawn from Natural Earth data (public domain), with the Ring Road and the last leg to site traced approximately. Labels are HTML in `.lmap`, placed by `--x` / `--y` percentages. The same block is on `index.html` and `contact.html`; the drive times are text beside it.
