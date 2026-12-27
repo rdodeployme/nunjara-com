@@ -6,7 +6,7 @@ Static six-page site with three PHP form handlers. No build step.
 
 **Going live (needs PHP hosting, as nunjara.com uses now)**
 1. Confirm the inboxes in `forms-config.php`.
-2. In all six pages, remove `data-preview="1"` from `<html>`, the `robots` line and the yellow `<div class="draft">` bar.
+2. In all six pages, remove `data-preview="1"` from `<html>`, the `robots` line and the yellow `<div class="draft">` bar. The "To confirm" and "Stand-in footage" tags hide themselves once `data-preview` is gone, so settle each one first.
 3. Upload everything, then send one test through each form.
 
 **Home page films:** `tip-fill`, `tip-green`, `screen-soil` and `shred-green` in `assets/video` are generated stand-ins. To swap in real footage, replace `NAME.mp4` (1280 wide), `NAME-m.mp4` (854 wide) and the still `assets/img/NAME-1280.webp` / `NAME-800.webp`, then delete that film's `<span class="stand">`.

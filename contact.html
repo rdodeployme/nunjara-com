@@ -16,7 +16,7 @@
 <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/lato-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/styles.css?v=10">
+<link rel="stylesheet" href="assets/styles.css?v=11">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -37,7 +37,7 @@
 <main id="main">
 
 <section class="light plain"><div class="wrap two"><div><h1 style="color:var(--brown)">Call Sean</h1><p class="lede">Tipping rates, soil prices and what’s in stock. A call is the quickest way to get an answer.</p><p class="bignum"><a href="tel:+61464000999">0464 000 999</a><br><a href="tel:+61418524602">0418 524 602</a></p>
-<dl class="rows"><div><dt>Email</dt><dd><a href="mailto:richard@nunjara.com">richard@nunjara.com</a></dd></div><div><dt>Richard</dt><dd><a href="tel:+61433225511">0433 225 511</a></dd></div><div><dt>Client access</dt><dd>24 hours, 7 days</dd></div><div><dt>Office</dt><dd>Monday to Friday, <span class="nw">7am to 5pm</span><br>Saturday, <span class="nw">7am to 12pm</span></dd></div><div><dt>Site</dt><dd>Atkinson’s Road, Moorabool VIC</dd></div></dl></div>
+<dl class="rows"><div><dt>Email</dt><dd><a href="mailto:richard@nunjara.com">richard@nunjara.com</a></dd></div><div><dt>Richard</dt><dd><a href="tel:+61433225511">0433 225 511</a></dd></div><div><dt>Client access</dt><dd>24 hours, 7 days, for booked loads <span class="tbc">To confirm: after-hours check-in</span></dd></div><div><dt>Office</dt><dd>Monday to Friday, <span class="nw">7am to 5pm</span><br>Saturday, <span class="nw">7am to 12pm</span></dd></div><div><dt>Site</dt><dd>Atkinson’s Road, Moorabool VIC</dd></div></dl></div>
 <div id="enquiry"><form class="form" id="enquiry-form" action="send-enquiry.php" method="POST" novalidate data-simple data-done="enq-done"><p class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></p><h2>Or send the details</h2><p class="help">We reply within one business day.</p><div class="grid">
 <div class="fld full"><label for="e-intent">What do you need?</label><select id="e-intent" name="intent" required><option value="">Choose</option><option>Buy screened soil or other product</option><option>Tip a load</option><option>Both: tip loads and buy product</option><option>Hire crushing or screening for a project</option><option>Something else</option></select></div>
 <div class="fld"><label for="e-first">First name</label><input id="e-first" name="first_name" type="text" enterkeyhint="next" autocomplete="given-name" required></div><div class="fld"><label for="e-last">Last name</label><input id="e-last" name="last_name" type="text" enterkeyhint="next" autocomplete="family-name" required></div><div class="fld"><label for="e-company">Company</label><input id="e-company" name="company" type="text" enterkeyhint="next" autocomplete="organization" required></div><div class="fld"><label for="e-phone">Phone</label><input id="e-phone" name="phone" type="tel" enterkeyhint="next" autocomplete="tel" required></div><div class="fld full"><label for="e-email">Email</label><input id="e-email" name="email" type="email" enterkeyhint="next" autocomplete="email" required></div>
@@ -45,7 +45,15 @@
 <div class="fld full"><label for="e-msg">Details</label><textarea id="e-msg" name="message" required placeholder="Product or material, site address and when you need it"></textarea></div></div>
 <div class="form-end"><button class="btn" type="submit">Send enquiry</button><span class="status" role="status"></span></div></form>
 <div class="form done" id="enq-done"><h2>Enquiry received</h2><p class="ref"></p><p>We’ll be in touch within one business day. If it’s urgent, call <a href="tel:+61464000999">0464 000 999</a> or <a href="tel:+61418524602">0418 524 602</a>.</p><div class="acts" style="margin-top:22px"><a class="btn line" href="index.html">Back to home</a></div></div></div></div></section>
-<section style="padding:0" aria-label="Map"><div class="visit" style="gap:0"><div class="gmap"><iframe title="Map of Moorabool, Victoria" loading="lazy" src="https://www.google.com/maps?q=Atkinsons+Road+Moorabool+VIC&amp;output=embed"></iframe></div><div class="ctext"><h2>Getting here</h2><p>West of Geelong, with truck access from the Western Ring Road and the Geelong Ring Road. Report to the site office before you go anywhere else on site.</p><div class="acts" style="margin-top:24px"><a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Atkinsons+Road+Moorabool+VIC" target="_blank" rel="noopener">Open in Google Maps</a><a class="btn line" href="book.html#rules">Site rules</a></div></div></div></section>
+<section class="sand" aria-labelledby="dr"><div class="wrap"><h2 id="dr">How far is it?</h2>
+<ol class="road" aria-label="Drive times to Nunjara">
+<li style="--at:0"><b>52 min</b><span>Ballarat</span></li>
+<li class="here" style="--at:54.2"><b>Nunjara</b><span>Atkinson’s Road, Moorabool</span></li>
+<li style="--at:66.7"><b>12 min</b><span>Geelong Ring Road</span></li>
+<li class="end" style="--at:100"><b>44 min</b><span>West Gate Bridge</span></li>
+</ol>
+<p class="tbc-row"> <span class="tbc">To confirm: all three drive times</span></p></div></section>
+<section style="padding:0" aria-label="Map"><div class="visit" style="gap:0"><div class="gmap"><iframe title="Map of Moorabool, Victoria" loading="lazy" src="https://www.google.com/maps?q=Atkinsons+Road+Moorabool+VIC&amp;output=embed"></iframe></div><div class="ctext"><h2>Getting here</h2><p>From Melbourne, follow the Western Ring Road and the freeway to the Geelong Ring Road, then take the Anakie Road exit. It’s about 10 km from there. Report to the site office before you go anywhere else on site.</p><div class="acts" style="margin-top:24px"><a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Atkinsons+Road+Moorabool+VIC" target="_blank" rel="noopener">Open in Google Maps</a><a class="btn line" href="book.html#rules">Site rules</a></div></div></div></section>
 </main>
 
 <footer><div class="wrap">
@@ -58,6 +66,6 @@
 <p class="ack">Nunjara Recycling acknowledges the Wadawurrung People as the Traditional Owners of the land where we work, and pays respect to Elders past and present.</p>
 <div class="base"><span>EPA Victoria registrations R000314340 and R000314341</span><span>No asbestos, contaminated soil or general rubbish</span><span>Material close-ups and some footage are illustrative</span></div>
 </div></footer>
-<script src="assets/site.js?v=9"></script>
+<script src="assets/site.js?v=11"></script>
 </body>
 </html>
